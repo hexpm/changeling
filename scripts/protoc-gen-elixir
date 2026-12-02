@@ -1,0 +1,3 @@
+#!/bin/sh
+# The protoc plugin of the protobuf dependency.
+exec elixir -pa "$(dirname "$0")/../_build/dev/lib/protobuf/ebin" -e 'Application.load(:protobuf); Protobuf.Protoc.CLI.main([])'
