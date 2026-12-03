@@ -56,7 +56,9 @@ defmodule Changeling.Fixtures do
 
   @doc """
   The body of `keys/intermediate`. The options are `:version`, `:expires_at`,
-  `:keys`, `:root_keys`, `:signers` and `:prefix`.
+  `:keys`, `:root_keys`, `:signers`, `:other_signatures` and `:prefix`.
+  `:other_signatures` are `Signature` messages that come before the entries of
+  the signers.
   """
   def intermediate_key_list(opts \\ []) do
     payload =
@@ -72,7 +74,7 @@ defmodule Changeling.Fixtures do
 
   @doc """
   The body of `keys/signing`. The options are `:version`, `:expires_at`,
-  `:keys`, `:freshness_keys`, `:signers` and `:prefix`.
+  `:keys`, `:freshness_keys`, `:signers`, `:other_signatures` and `:prefix`.
   """
   def signing_key_list(opts \\ []) do
     payload =
@@ -89,7 +91,8 @@ defmodule Changeling.Fixtures do
   defp sign_key_list(payload, kind, default_signers, opts) do
     prefix = Keyword.get(opts, :prefix, kind)
     signers = Keyword.get(opts, :signers, default_signers)
-    gzip(Messages.signed_keys(payload, Enum.map(signers, &signature(&1, prefix, payload))))
+    signatures = Enum.map(signers, &signature(&1, prefix, payload))
+    gzip(Messages.signed_keys(payload, Keyword.get(opts, :other_signatures, []) ++ signatures))
   end
 
   @doc "The freshness keys of the signing key list: one active and one revoked."
