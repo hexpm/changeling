@@ -63,11 +63,14 @@ USER nobody
 ENV HOME=/app
 ENV LANG=C.UTF-8
 ENV PORT=4000
+# The release has its cookie in the image, so the node accepts no connections
+# from other nodes.
+ENV RELEASE_DISTRIBUTION=none
 EXPOSE 4000
 
 CMD ["bin/changeling", "start"]
 
-# The image has no HTTP client, so the release asks its own node to connect
-# to the port.
-HEALTHCHECK --interval=2s --timeout=5s --start-period=5s --retries=15 \
-    CMD bin/changeling rpc '{:ok, socket} = :gen_tcp.connect(~c"localhost", String.to_integer(System.fetch_env!("PORT")), []); :gen_tcp.close(socket)'
+# The image has no HTTP client, so a second VM of the release connects to the
+# port.
+HEALTHCHECK --interval=30s --start-interval=2s --start-period=30s --timeout=5s --retries=3 \
+    CMD bin/changeling eval '{:ok, socket} = :gen_tcp.connect(~c"localhost", String.to_integer(System.fetch_env!("PORT")), []); :gen_tcp.close(socket)'
