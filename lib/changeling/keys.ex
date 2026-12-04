@@ -51,6 +51,23 @@ defmodule Changeling.Keys do
     der
   end
 
+  @doc """
+  The DER-encoded SubjectPublicKeyInfo of a key with the point in compressed
+  form. The specification doesn't accept this encoding.
+  """
+  def compressed_public_der(name) do
+    size = if curve(name) == :secp256r1, do: 32, else: 48
+    der = public_der(name)
+    algorithm_size = byte_size(der) - 2 * size - 6
+
+    <<0x30, _length, algorithm::binary-size(^algorithm_size), 0x03, _bits, 0x00, 0x04,
+      x::binary-size(^size), y::binary-size(^size)>> = der
+
+    sign = 2 + rem(:binary.last(y), 2)
+    point = <<0x03, size + 2, 0x00, sign, x::binary>>
+    <<0x30, algorithm_size + byte_size(point), algorithm::binary, point::binary>>
+  end
+
   # pem_encode/1 ends its output with an empty line.
   def public_pem(name) do
     String.trim_trailing(:public_key.pem_encode([public_entry(name)])) <> "\n"

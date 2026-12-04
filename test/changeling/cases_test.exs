@@ -8,16 +8,29 @@ defmodule Changeling.CasesTest do
   @errors ~w(
     key_list_unavailable untrusted_key_list key_list_rollback key_list_conflict
     key_list_expired key_list_expiry_too_far untrusted_signature untrusted_freshness
-    freshness_expired bad_repo_name
+    freshness_expired cache_expired bad_repo_name
   )
 
   # hex_core is the client. Every command starts with a key list update, which
   # the specification allows.
-  @hex_core_gaps %{
-    "file-not-gzip" => "hex_repo raises data_error for a registry file that isn't gzip data"
-  }
+  @pull_request_286 "hexpm/hex_core#286 implements this rule"
 
-  # hex_core has no policy evaluation.
+  @hex_core_gaps Map.new(
+                   ~w(
+                     file-key-compressed-point freshness-expires-too-far
+                     intermediate-list-expiry-too-far intermediate-list-root-compressed-point
+                     intermediate-list-too-large intermediate-list-unsigned-older-version
+                     root-key-revocation-left-out root-key-revocation-reverted
+                     signing-list-too-large
+                   ),
+                   &{&1, @pull_request_286}
+                 )
+                 |> Map.put(
+                   "file-not-gzip",
+                   "hex_repo raises data_error for a registry file that isn't gzip data"
+                 )
+
+  # hex_core has no policy evaluation and no cache.
   @features [:freshness]
 
   for module <- Cases.modules(),

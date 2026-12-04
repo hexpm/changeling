@@ -21,6 +21,7 @@ defmodule Changeling.Fixtures do
   defdelegate payload(resource, fields \\ []), to: Messages
   defdelegate freshness_message(expires, payload_hash), to: Messages
   defdelegate key_id(name), to: Keys
+  defdelegate compressed_public_key(name), to: Keys, as: :compressed_public_der
 
   @doc """
   A repository that a client accepts, with the given fields replaced. See
@@ -56,7 +57,8 @@ defmodule Changeling.Fixtures do
 
   @doc """
   The body of `keys/intermediate`. The options are `:version`, `:expires_at`,
-  `:keys`, `:root_keys`, `:signers`, `:other_signatures` and `:prefix`.
+  `:keys`, `:root_keys`, `:min_signing_keys_version`, `:signers`,
+  `:other_signatures` and `:prefix`.
   `:other_signatures` are `Signature` messages that come before the entries of
   the signers.
   """
@@ -66,7 +68,8 @@ defmodule Changeling.Fixtures do
         Keyword.get(opts, :version, 1),
         Keyword.get(opts, :expires_at, now() + days(365)),
         Keyword.get(opts, :keys, [key("intermediate-1")]),
-        Keyword.get(opts, :root_keys, [key("root-1"), key("root-2")])
+        Keyword.get(opts, :root_keys, [key("root-1"), key("root-2")]),
+        Keyword.get(opts, :min_signing_keys_version)
       )
 
     sign_key_list(payload, :intermediate_keys, ["root-1", "root-2"], opts)
@@ -97,6 +100,19 @@ defmodule Changeling.Fixtures do
 
   @doc "The freshness keys of the signing key list: one active and one revoked."
   def freshness_keys, do: [key("freshness-1"), key("freshness-2", status: :revoked)]
+
+  @doc """
+  A revoked key of an algorithm that the specification doesn't define, with a
+  public key of `size` bytes. It makes a key list larger and changes nothing
+  else.
+  """
+  def padding_key(size) do
+    %Changeling.Proto.Signed.Key{
+      algorithm: 1000,
+      public_key: :binary.copy(<<0>>, size),
+      status: :KEY_REVOKED
+    }
+  end
 
   @doc "Signing keys that aren't usable, as `{name, key}`."
   def unusable_signing_keys do

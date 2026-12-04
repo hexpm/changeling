@@ -5,10 +5,16 @@ defmodule Changeling.Step do
 
   `result` is `:ok`, or the name of the error that makes the command fail.
   `warnings` are the errors and warnings that the client reports and
-  continues after.
+  continues after. `wait` is the number of seconds that the client waits
+  before the step.
   """
 
-  @type t() :: %__MODULE__{fetch: String.t(), result: :ok | atom(), warnings: [atom()]}
+  @type t() :: %__MODULE__{
+          fetch: String.t(),
+          result: :ok | atom(),
+          warnings: [atom()],
+          wait: non_neg_integer()
+        }
 
-  defstruct fetch: "names", result: :ok, warnings: []
+  defstruct fetch: "names", result: :ok, warnings: [], wait: 0
 end

@@ -59,12 +59,13 @@ defmodule Changeling.Messages do
     })
   end
 
-  def intermediate_keys(version, expires_at, keys, root_keys) do
+  def intermediate_keys(version, expires_at, keys, root_keys, min_signing_keys_version \\ nil) do
     Signed.IntermediateKeys.encode(%Signed.IntermediateKeys{
       version: version,
       expires_at: expires_at,
       intermediate_keys: keys,
-      root_keys: root_keys
+      root_keys: root_keys,
+      min_signing_keys_version: min_signing_keys_version
     })
   end
 

@@ -26,7 +26,7 @@ defmodule Changeling.RouterTest do
              "type" => "verification",
              "registry" => _registry,
              "root_keys" => [_key | _keys],
-             "steps" => [%{"action" => "fetch", "path" => _path}]
+             "steps" => [%{"action" => "fetch", "path" => _path} | _steps]
            } = first
   end
 

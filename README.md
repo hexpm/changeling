@@ -75,13 +75,14 @@ A registry with more than one state changes between the commands of a client, fo
       "root_threshold": 2,
       "min_version": 0,
       "steps": [
-        {"action": "fetch", "path": "names", "result": "ok", "error": null, "warnings": []},
+        {"action": "fetch", "path": "names", "result": "ok", "error": null, "warnings": [], "wait_seconds": 0},
         {
           "action": "fetch",
           "path": "names",
           "result": "error",
           "error": "untrusted_signature",
-          "warnings": ["key_list_rollback"]
+          "warnings": ["key_list_rollback"],
+          "wait_seconds": 0
         }
       ]
     }
@@ -96,7 +97,7 @@ A registry with more than one state changes between the commands of a client, fo
 | `description` | What the client does, and why. The description of the registry says what the repository serves. A case without a text of its own has the description of its registry. |
 | `type` | What the case tests. `verification` is the verification of key lists, signatures and freshness headers. `payload` is the check of a payload against the repository and the name that the client requested. `policy` is the evaluation of a dependency policy, see [Policy cases](#policy-cases). |
 | `registry` | The name of the registry of the case. |
-| `requires` | The features that a client needs for the case. A client without one of them skips the case. The features are `freshness` for the freshness header, `policies` for dependency policies and `advisories` for the security advisories of a package. |
+| `requires` | The features that a client needs for the case. A client without one of them skips the case. The features are `freshness` for the freshness header, `policies` for dependency policies, `advisories` for the security advisories of a package and `cache` for cached registry entries that the client uses after a fetch that failed. |
 | `root_keys` | The root public keys of the client's repository, as PEM. They are ECDSA P-384 keys. A case can name one key twice. |
 | `root_threshold` | The number of root keys that have to sign the intermediate key list. |
 | `min_version` | The lowest version of the intermediate key list that the client accepts. |
@@ -106,6 +107,7 @@ A registry with more than one state changes between the commands of a client, fo
 | `result` | `ok` if the client accepts the file, `error` if the command fails. |
 | `error` | The name of the error from the specification, or `null`. `bad_repo_name` isn't from the specification. It is the hex_core error for a payload whose `repository` or `name` isn't the one that the client requested. |
 | `warnings` | The names of the errors and warnings that the client reports and continues after. |
+| `wait_seconds` | The number of seconds that the client waits before the step. |
 
 ### Policy cases
 
@@ -139,6 +141,7 @@ The first part of a name says what the registry or the case is about:
 | `intermediate-list-`, `intermediate-key-` | The intermediate key list, `keys/intermediate`, and the root keys that sign it |
 | `root-key-`, `root-keys-` | A change of the status of root keys between two states |
 | `freshness-` | The freshness header |
+| `cache-` | The use of a cached entry after a fetch that failed |
 | `payload-` | The repository and the name in a payload |
 | `policy-` | The evaluation of a dependency policy |
 
@@ -169,7 +172,7 @@ A run is one pass of a client through the states of a registry. A case has one s
    `state` is the number of the state that the repository serves. `case` is the same object as in `/cases`. A run of a registry without a case has no `case`. The server reads no request body.
 
 2. Configure a repository with `repository`, `repository_url`, and the `root_keys`, `root_threshold` and `min_version` of the case. The client has no stored key lists and no cached registry entries.
-3. Fetch and verify the file at `path` of the first step in a new command. Compare the result with `result`, `error` and `warnings`.
+3. Wait for `wait_seconds` of the first step. Fetch and verify the file at `path` of that step in a new command. Compare the result with `result`, `error` and `warnings`.
 4. For each further step, send `POST` to `advance_url`. The repository then serves the next state at the same URL. The response is `{"state": 2, "step": {...}}`, with the step of the case for that state. A run without a case has no `step`. Run the client again, with the stored key lists from the step before.
 
 A new command means that the client hasn't run a key list update in this command.

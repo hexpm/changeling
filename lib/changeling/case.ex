@@ -37,8 +37,10 @@ defmodule Changeling.Case do
       client accepts. The default is 0.
     * `:requires` - the features that a client needs for the case. A client
       without one of them skips the case. The features are `:freshness` for
-      the freshness header, `:policies` for dependency policies and
-      `:advisories` for the security advisories of a package. The default is
+      the freshness header, `:policies` for dependency policies,
+      `:advisories` for the security advisories of a package and `:cache` for
+      cached registry entries that the client uses after a fetch that failed.
+      The default is
       `[]`. A policy case always requires `:policies`.
   """
 

@@ -75,7 +75,8 @@ defmodule Changeling.Manifest do
       path: step.fetch,
       result: if(step.result == :ok, do: "ok", else: "error"),
       error: if(step.result == :ok, do: nil, else: step.result),
-      warnings: step.warnings
+      warnings: step.warnings,
+      wait_seconds: step.wait
     )
   end
 

@@ -91,6 +91,11 @@ defmodule Changeling.Proto.Signed.IntermediateKeys do
     json_name: "intermediateKeys"
 
   field :root_keys, 4, repeated: true, type: Changeling.Proto.Signed.Key, json_name: "rootKeys"
+
+  field :min_signing_keys_version, 5,
+    optional: true,
+    type: :uint64,
+    json_name: "minSigningKeysVersion"
 end
 
 defmodule Changeling.Proto.Signed.Key do
